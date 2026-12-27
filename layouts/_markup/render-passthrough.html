@@ -1,0 +1,17 @@
+{{- if $.Page.Store.Get "plainOutput" -}}
+  {{- if eq .Type "block" -}}
+    {{- printf "\n$$\n%s\n$$\n" (strings.TrimSpace .Inner) -}}
+  {{- else -}}
+    {{- printf "\\(%s\\)" (strings.TrimSpace .Inner) -}}
+  {{- end -}}
+{{- else -}}
+  {{- $mathOpts := dict "output" "htmlAndMathml" "displayMode" (eq .Type "block") -}}
+  {{- with try (transform.ToMath .Inner $mathOpts) -}}
+    {{- with .Err -}}
+      {{- errorf "Math syntax error in %s: %s" $.Position . -}}
+    {{- else -}}
+      {{- .Value -}}
+      {{- $.Page.Store.Set "hasMath" true -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}

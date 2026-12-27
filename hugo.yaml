@@ -9,6 +9,15 @@ taxonomies:
   series: series
   tags: tags
 
+markup:
+  goldmark:
+    extensions:
+      passthrough:
+        enable: true
+        delimiters:
+          block: [['$$', '$$']]
+          inline: [['$', '$']]
+
 outputs:
   page:
     - HTML

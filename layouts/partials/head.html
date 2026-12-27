@@ -5,6 +5,10 @@
   <title>{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} | {{ .Site.Title }}{{ end }}</title>
 
   <link rel="stylesheet" href="{{ "css/main.css" | relURL }}">
+  {{ $_ := .WordCount }}
+  {{ if .Page.Store.Get "hasMath" }}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  {{ end }}
 
   <!-- Inline script in <head> prevents theme flickering on page load -->
   <script>

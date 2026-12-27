@@ -1,6 +1,9 @@
-{{ .Title }}
+{{- .Store.Set "plainOutput" true -}}
+{{- $html := .RenderString .RawContent -}}
+{{- .Store.Set "plainOutput" false -}}
+{{ .Title | safeHTML }}
 ========================================
 Published: {{ .Date.Format "2006-01-02" }}
 URL: {{ .Permalink }}
 
-{{ .Plain }}
+{{ partial "to-plaintext.html" $html }}

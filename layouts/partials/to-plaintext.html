@@ -1,0 +1,37 @@
+{{- $s := . -}}
+
+{{- /* Links (skip anchor-only links) */ -}}
+{{- $s = $s | replaceRE `(?s)<a [^>]*href="#[^"]*"[^>]*>(.*?)</a>` `${1}` -}}
+{{- $s = $s | replaceRE `(?s)<a [^>]*?href="([^"]*)"[^>]*>(.*?)</a>` `${2} (${1})` -}}
+
+{{- /* Images */ -}}
+{{- $s = $s | replaceRE `(?s)<img [^>]*?src="([^"]*)"[^>]*?alt="([^"]*)"[^>]*>` `${2} (${1})` -}}
+{{- $s = $s | replaceRE `(?s)<img [^>]*?alt="([^"]*)"[^>]*?src="([^"]*)"[^>]*>` `${1} (${2})` -}}
+{{- $s = $s | replaceRE `(?s)<img [^>]*?src="([^"]*)"[^>]*>` `${1}` -}}
+
+{{- /* Headings */ -}}
+{{- $s = $s | replaceRE `(?s)<h1[^>]*>(.*?)</h1>` "\n\n${1}\n========================================\n\n" -}}
+{{- $s = $s | replaceRE `(?s)<h2[^>]*>(.*?)</h2>` "\n\n${1}\n----------------------------------------\n\n" -}}
+{{- $s = $s | replaceRE `(?s)<h[3-6][^>]*>(.*?)</h[3-6]>` "\n\n${1}\n\n" -}}
+
+{{- /* Block elements */ -}}
+{{- $s = $s | replaceRE `(?i)<br\s*/?>` "\n" -}}
+{{- $s = $s | replaceRE `(?i)<hr\s*/?>` "\n\n----------\n\n" -}}
+{{- $s = $s | replaceRE `(?s)<li[^>]*>` "- " -}}
+{{- $s = $s | replaceRE `(?s)</li>` "\n" -}}
+{{- $s = $s | replaceRE `(?s)</?(ul|ol)[^>]*>` "\n" -}}
+{{- $s = $s | replaceRE `(?s)<(p|div|blockquote|pre|table|thead|tbody|tfoot|tr|section|article|header|footer)[^>]*>` "\n" -}}
+{{- $s = $s | replaceRE `(?s)</(p|div|blockquote|pre|table|thead|tbody|tfoot|tr|section|article|header|footer)>` "\n\n" -}}
+{{- $s = $s | replaceRE `(?s)</?t[dh][^>]*>` " | " -}}
+
+{{- /* Strip remaining tags and comments */ -}}
+{{- $s = $s | replaceRE `(?s)<!--.*?-->` "" -}}
+{{- $s = $s | replaceRE `(?s)</?[a-zA-Z][^>]*>` "" -}}
+
+{{- /* Normalize whitespace */ -}}
+{{- $s = $s | replaceRE `\r\n` "\n" -}}
+{{- $s = $s | replaceRE `[ \t]+\n` "\n" -}}
+{{- $s = $s | replaceRE `\n{3,}` "\n\n" -}}
+{{- $s = strings.TrimSpace $s -}}
+{{- $s = $s | htmlUnescape -}}
+{{- $s | safeHTML -}}
